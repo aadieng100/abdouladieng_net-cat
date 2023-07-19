@@ -1,4 +1,4 @@
-package errors
+package Chat
 
 import (
 	"bufio"
@@ -7,7 +7,7 @@ import (
 )
 
 func GetLogo() string {
-	file, err := os.Open("errors/logo.txt")
+	file, err := os.Open("Chat/logo.txt")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -24,7 +24,5 @@ func GetPort() string {
 	if len(Args) == 0 {
 		return ":8989"
 	}
-	// Port := Args[0]
-	// PortNbr,err := 
-	return  ":"+Args[0]
+	return ":" + Args[0]
 }

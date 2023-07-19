@@ -1,17 +1,18 @@
 package main
 
 import (
+	"TCPChat/Chat"
 	"log"
 	"net"
-	"netcat/errors"
 	"time"
 )
 
 func main() {
-	Port := errors.GetPort()
+
+	Port := Chat.GetPort()
 	ln, err := net.Listen("tcp", Port)
-	ch := make(chan errors.User, 1000)
-	openConnections := make(map[net.Conn]errors.Connexion)
+	ch := make(chan Chat.User, 1000)
+	openConnections := make(map[net.Conn]Chat.Connexion)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -22,7 +23,7 @@ func main() {
 		if er != nil {
 			log.Fatal(err)
 		}
-		if errors.IsChatFull(openConnections) {
+		if Chat.IsChatFull(openConnections) {
 			conn.Write([]byte("the chat is full CIAO\n"))
 			conn.Close()
 			continue
@@ -34,41 +35,41 @@ func main() {
 
 }
 
-func read(conn net.Conn, ch chan errors.User, openConnections map[net.Conn]errors.Connexion, historic *string) {
+func read(conn net.Conn, ch chan Chat.User, openConnections map[net.Conn]Chat.Connexion, historic *string) {
 	// register the new user with open:false
 	// so that he can't get messages before inter his name
-	openConnections[conn] = errors.Connexion{Open: false, Name: ""}
+	openConnections[conn] = Chat.Connexion{Open: false, Name: ""}
 
-	logo := errors.GetLogo()
+	logo := Chat.GetLogo()
 	conn.Write([]byte("Welcome to TCP-Chat!\n" + logo + "[ENTER YOUR NAME]: "))
 	// conn.Write([]byte("bienvenu\n Enter your name:\t"))
-	name, err := errors.CheckNAme(conn)
+	name, err := Chat.CheckNAme(conn)
 	if err != nil {
 		return
 	}
 	//Now that we have the user's name
 	// turn open to true in order to let him receive new massages
-	openConnections[conn] = errors.Connexion{Open: true, Name: string(name)}
+	openConnections[conn] = Chat.Connexion{Open: true, Name: string(name)}
 
 	//Inform all clients the a new user join the chat
 	PreventUsers("", "join", conn, openConnections, string(name))
 
 	//Write the historic of messages of the new client
-	conn.Write([]byte(*historic + "\n"))
+	conn.Write([]byte(*historic))
 
 	for {
-		message, err := errors.CheckMessage(name, conn)
+		message, err := Chat.CheckMessage(name, conn)
 		if err != nil {
 			//the user left the chat
 			PreventUsers("", "exit", conn, openConnections, string(name))
-			openConnections[conn] = errors.Connexion{Name: name, Open: false}
+			openConnections[conn] = Chat.Connexion{Name: name, Open: false}
 			break
 		}
 		// register the new message in the channel
 		// so that the historic variable can receive it
-		ch <- errors.User{
-			Name:    "\n[" + string(time.Now().Format("2006-01-02 15:04:05")) + "] [" + string(name) + "]: ",
-			Message: string(message),
+		ch <- Chat.User{
+			Name:    "[" + string(time.Now().Format("2006-01-02 15:04:05")) + "] [" + string(name) + "]: ",
+			Message: string(message) + "\n",
 		}
 		//Send the new message to all connected clients
 		PreventUsers(string(message), "new sms", conn, openConnections, string(name))
@@ -77,7 +78,7 @@ func read(conn net.Conn, ch chan errors.User, openConnections map[net.Conn]error
 
 // This fonction inform all conneted clients if
 // an action occurs (join, leave, or new message)
-func PreventUsers(s string, task string, conn net.Conn, openConnections map[net.Conn]errors.Connexion, name string) {
+func PreventUsers(s string, task string, conn net.Conn, openConnections map[net.Conn]Chat.Connexion, name string) {
 
 	for item := range openConnections {
 		if item != conn && openConnections[item].Open {
@@ -100,7 +101,7 @@ func PreventUsers(s string, task string, conn net.Conn, openConnections map[net.
 // This function return the historic of discution
 // every new message write in the channel is add to the variable
 // Historic
-func History(ch chan errors.User, Historic *string) {
+func History(ch chan Chat.User, Historic *string) {
 	for c := range ch {
 		*Historic += c.Name + c.Message
 	}
