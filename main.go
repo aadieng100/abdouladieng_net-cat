@@ -8,7 +8,8 @@ import (
 )
 
 func main() {
-	ln, err := net.Listen("tcp", "localhost:9090")
+	Port := errors.GetPort()
+	ln, err := net.Listen("tcp", Port)
 	ch := make(chan errors.User, 1000)
 	openConnections := make(map[net.Conn]errors.Connexion)
 	if err != nil {
@@ -38,8 +39,9 @@ func read(conn net.Conn, ch chan errors.User, openConnections map[net.Conn]error
 	// so that he can't get messages before inter his name
 	openConnections[conn] = errors.Connexion{Open: false, Name: ""}
 
-
-	conn.Write([]byte("bienvenu\n Enter your name:\t"))
+	logo := errors.GetLogo()
+	conn.Write([]byte("Welcome to TCP-Chat!\n" + logo + "[ENTER YOUR NAME]: "))
+	// conn.Write([]byte("bienvenu\n Enter your name:\t"))
 	name, err := errors.CheckNAme(conn)
 	if err != nil {
 		return
@@ -59,8 +61,7 @@ func read(conn net.Conn, ch chan errors.User, openConnections map[net.Conn]error
 		if err != nil {
 			//the user left the chat
 			PreventUsers("", "exit", conn, openConnections, string(name))
-			c := openConnections[conn]
-			c.Open = false
+			openConnections[conn] = errors.Connexion{Name: name, Open: false}
 			break
 		}
 		// register the new message in the channel
