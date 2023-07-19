@@ -36,9 +36,7 @@ func main() {
 }
 
 func read(conn net.Conn, ch chan Chat.User, openConnections map[net.Conn]Chat.Connexion, historic *string) {
-	// register the new user with open:false
-	// so that he can't get messages before inter his name
-	openConnections[conn] = Chat.Connexion{Open: false, Name: ""}
+	
 
 	logo := Chat.GetLogo()
 	conn.Write([]byte("Welcome to TCP-Chat!\n" + logo + "[ENTER YOUR NAME]: "))
@@ -47,11 +45,10 @@ func read(conn net.Conn, ch chan Chat.User, openConnections map[net.Conn]Chat.Co
 	if err != nil {
 		return
 	}
-	//Now that we have the user's name
-	// turn open to true in order to let him receive new massages
+	// register the  new user
 	openConnections[conn] = Chat.Connexion{Open: true, Name: string(name)}
 
-	//Inform all clients the a new user join the chat
+	//Inform all clients that a new user join the chat
 	PreventUsers("", "join", conn, openConnections, string(name))
 
 	//Write the historic of messages of the new client
