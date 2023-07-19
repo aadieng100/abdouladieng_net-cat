@@ -81,10 +81,10 @@ func PreventUsers(s string, task string, conn net.Conn, openConnections map[net.
 		if item != conn && openConnections[item].Open {
 			switch task {
 			case "join":
-				item.Write([]byte("\n" + name + " joined the chat!\n"))
+				item.Write([]byte("\n" + name + " has joined our chat...\n"))
 				item.Write([]byte("[" + string(time.Now().Format("2006-01-02 15:04:05")) + "] [" + string(openConnections[item].Name) + "]: "))
 			case "exit":
-				item.Write([]byte("\n" + name + " left the chat!\n"))
+				item.Write([]byte("\n" + name + " has left our chat...\n"))
 				item.Write([]byte("[" + string(time.Now().Format("2006-01-02 15:04:05")) + "] [" + string(openConnections[item].Name) + "]: "))
 			default: //new message
 				item.Write([]byte("\n[" + string(time.Now().Format("2006-01-02 15:04:05")) + "] [" + string(name) + "]: " + s + "\n"))
