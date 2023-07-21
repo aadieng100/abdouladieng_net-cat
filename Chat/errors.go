@@ -26,7 +26,7 @@ func CheckNAme(conn net.Conn) (string, error) {
 		if len(word) > 0 && !strings.Contains(word, " ") && len(word) <= 20 && IsAlphaNumeric(word) {
 			return word, err
 		} else {
-			conn.Write([]byte("Invalid Name\nMaximum 20 caracters. Only alphanumeric caraters are allow !!!\nEnter your name:\t"))
+			conn.Write([]byte("Invalid Name\nMaximum 20 caracters. Only alphanumeric caraters are allow !!!\n[ENTER YOUR NAME]: "))
 		}
 	}
 }
