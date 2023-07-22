@@ -5,11 +5,6 @@ import (
 	"testing"
 )
 
-type Tests struct {
-	input string
-	want  string
-}
-
 func TestChatFull(t *testing.T) {
 	ln, _ := net.Listen("tcp", ":8080")
 	conn := make(map[net.Conn]Connexion)
