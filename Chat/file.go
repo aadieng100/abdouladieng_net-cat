@@ -2,7 +2,6 @@ package Chat
 
 import (
 	"bufio"
-	"fmt"
 	"log"
 	"os"
 )
@@ -28,8 +27,7 @@ func GetPort() string {
 	return ":" + Args[0]
 }
 func AddTofile(s string) {
-	fmt.Println(s)
-	file, err := os.OpenFile("logs.txt",os.O_WRONLY|os.O_APPEND, 0600)
+	file, err := os.OpenFile("logs.txt", os.O_WRONLY|os.O_APPEND, 0600)
 	if err != nil {
 		log.Fatal(err)
 	}
