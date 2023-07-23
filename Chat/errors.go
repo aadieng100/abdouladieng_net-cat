@@ -75,7 +75,7 @@ func IsChatFull(Chats []map[net.Conn]Connexion) (int, bool) {
 				count++
 			}
 		}
-		if count <= 10 {
+		if count < 10 {
 			return chatNbr, false
 		}
 		chatNbr++
