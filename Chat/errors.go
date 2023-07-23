@@ -62,12 +62,23 @@ func IsWhiteSpace(s string) bool {
 	}
 	return true
 }
-func IsChatFull(Connexions map[net.Conn]Connexion) bool {
-	count := 0
-	for conn := range Connexions {
-		if Connexions[conn].Open {
-			count++
+
+// this fonction look for a no full chat
+// if the function find it, it return false and the number of the chat
+// if all chat are full, it return true and the number of the chat we are going to create
+func IsChatFull(Chats []map[net.Conn]Connexion) (int, bool) {
+	chatNbr := 0
+	for _, chat := range Chats {
+		count := 0
+		for conn := range chat {
+			if chat[conn].Open {
+				count++
+			}
 		}
+		if count <= 10 {
+			return chatNbr, false
+		}
+		chatNbr++
 	}
-	return count >= 10
+	return chatNbr, true
 }

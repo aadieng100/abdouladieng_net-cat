@@ -2,6 +2,7 @@ package main
 
 import (
 	"TCPChat/Chat"
+	"fmt"
 	"log"
 	"net"
 	"os"
@@ -12,41 +13,62 @@ func main() {
 
 	Port := Chat.GetPort()
 	ln, err := net.Listen("tcp", Port)
-	ch := make(chan Chat.User, 1000)
-	openConnections := make(map[net.Conn]Chat.Connexion)
 	if err != nil {
 		log.Fatal(err)
 	}
-	var Historic string
-	f, Er := os.Create("logs.txt")
 	
+	openConnections := make([]map[net.Conn]Chat.Connexion, 0) // all chat will be register in this map
+
+	// add the first chat
+	FirtsChat := make(map[net.Conn]Chat.Connexion)
+	openConnections = append(openConnections, FirtsChat)
+
+	FirstChannel := make(chan Chat.User, 1000) // the messages of the firts chat will be write in this channel
+	
+	var Historic []string // This variable will stocke all messsages of all chats
+
+	var FirtsChatHistory string // This variable will stocke all messsages the first chats
+	Historic = append(Historic, FirtsChatHistory)
+
+	go History(FirstChannel, &Historic[0]) // read messages from the fist channel
+
+	//create a file where all messages will  be register
+	f, Er := os.Create("logs.txt")
 	if Er != nil { // creation a file where discution will be save
 		log.Fatal(Er)
 	}
-	 f.Close()
+	f.Close()
 
-	go History(ch, &Historic)
 	for {
 		conn, er := ln.Accept()
 		if er != nil {
 			log.Fatal(err)
 		}
-		if Chat.IsChatFull(openConnections) {
-			conn.Write([]byte("the chat is full CIAO\n"))
-			conn.Close()
-			continue
+		chatNbr, State := Chat.IsChatFull(openConnections)
+		if State { // in this case all chats are full 
+					// we have to create another chat
+			newChat := make(map[net.Conn]Chat.Connexion)
+			openConnections = append(openConnections, newChat)
+
+			var newChatHistory string
+			Historic = append(Historic, newChatHistory)
+
+			newChannel := make(chan Chat.User, 1000)
+			go History(newChannel,&Historic[chatNbr])
+
+			go read(conn, FirstChannel, openConnections[chatNbr], fmt.Sprintf("%v", chatNbr+1),&Historic[chatNbr])
+		} else { // one of the chats is not full in this case
+			go read(conn, FirstChannel, openConnections[chatNbr], fmt.Sprintf("%v", chatNbr+1),&Historic[chatNbr])
 		}
-		// read name and messages from
-		//the new user
-		go read(conn, ch, openConnections, &Historic)
+
 	}
 }
 
-func read(conn net.Conn, ch chan Chat.User, openConnections map[net.Conn]Chat.Connexion, historic *string) {
+func read(conn net.Conn, ch chan Chat.User, openConnections map[net.Conn]Chat.Connexion, chatNbr string, historic *string) {
 
 	logo := Chat.GetLogo()
-	conn.Write([]byte("Welcome to TCP-Chat!\n" + logo + "[ENTER YOUR NAME]: "))
-	// conn.Write([]byte("bienvenu\n Enter your name:\t"))
+	conn.Write([]byte("\t\tChat Number " + chatNbr + "\nWelcome to TCP-Chat!\n" + logo + "[ENTER YOUR NAME]: "))
+	
 	name, err := Chat.CheckNAme(conn)
 	if err != nil {
 		return
